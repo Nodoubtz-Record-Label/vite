@@ -24,7 +24,7 @@ const DYNAMIC_STYLES = `
 
 export async function createServer(root = process.cwd(), hmrPort) {
   const resolve = (p) => path.resolve(import.meta.dirname, p)
-  const HTML_ROOT = resolve('.')
+  const HTML_ROOT = fs.realpathSync(resolve('.'))
 
   const app = express()
 
@@ -94,7 +94,8 @@ export async function createServer(root = process.cwd(), hmrPort) {
       } catch {
         return res.status(404).end('404')
       }
-      if (!htmlLoc.startsWith(HTML_ROOT + path.sep) && htmlLoc !== HTML_ROOT) {
+      const relative = path.relative(HTML_ROOT, htmlLoc)
+      if (relative.startsWith('..') || path.isAbsolute(relative)) {
         return res.status(403).end('403')
       }
 
